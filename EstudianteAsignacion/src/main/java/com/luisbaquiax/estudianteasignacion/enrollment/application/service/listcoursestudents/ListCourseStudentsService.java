@@ -8,19 +8,24 @@ import com.luisbaquiax.estudianteasignacion.enrollment.application.port.out.Enro
 import com.luisbaquiax.estudianteasignacion.shared.domain.exception.ResourceNotFoundException;
 import com.luisbaquiax.estudianteasignacion.student.application.api.IStudentLookup;
 import com.luisbaquiax.estudianteasignacion.student.application.api.StudentSummary;
+
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 @Service
 @RequiredArgsConstructor
 public class ListCourseStudentsService implements ListCourseStudentsUseCase {
+
     private final ICourseLookup courses;
     private final IStudentLookup students;
     private final EnrollmentRepository enrollments;
+
     @Override
     @Transactional(readOnly = true)
     public List<CourseStudentResult> execute(ListCourseStudentsQuery query) {
@@ -30,9 +35,9 @@ public class ListCourseStudentsService implements ListCourseStudentsUseCase {
         var course = courses.findSummaryByCode(query.code())
                 .orElseThrow(() -> new ResourceNotFoundException("Curso no encontrado"));
         var assignedStudents = enrollments.findByCourseIdAndDate(
-                        course.id(),
-                        query.from(),
-                        query.to()
+                course.id(),
+                query.from(),
+                query.to()
         );
         Map<Long, StudentSummary> summaries = students.findSummariesByIds(assignedStudents.stream()
                         .map(enrollment -> enrollment.studentId())
